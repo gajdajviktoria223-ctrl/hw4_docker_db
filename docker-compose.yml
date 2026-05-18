@@ -1,0 +1,23 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: titanic_mysql
+    environment:
+      MYSQL_DATABASE: my_database
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3306:3306"
+    # Дозволяємо читати файли з цієї директорії
+    command: --secure-file-priv=/var/lib/mysql-files
+    volumes:
+      # Скрипт виконається при першому запуску контейнера
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      # Прокидаємо CSV-файл всередину контейнера
+      - ./titanic.csv:/var/lib/mysql-files/titanic.csv
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
